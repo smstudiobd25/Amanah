@@ -1,0 +1,1410 @@
+<!DOCTYPE html>
+<html lang="bn">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+<meta name="theme-color" content="#1a6b3c">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<title>মসজিদ ম্যানেজার</title>
+<link href="https://fonts.googleapis.com/css2?family=Hind+Siliguri:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+<style>
+:root{--green:#1a6b3c;--green-light:#2d8f55;--green-dark:#0f4a28;--gold:#c9a227;--bg:#f4f7f5;--card:#fff;--text:#1a1a1a;--muted:#666;--border:#e0e8e3;--red:#d63031;--red-light:#fff0f0;--green-bg:#f0f9f4;--shadow:0 2px 12px rgba(26,107,60,0.1);--r:12px}
+*{margin:0;padding:0;box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+body{font-family:'Hind Siliguri',sans-serif;background:var(--bg);color:var(--text);min-height:100vh;padding-bottom:72px;font-size:15px}
+
+/* TOPBAR */
+.topbar{background:var(--green);color:#fff;padding:14px 16px 12px;display:flex;align-items:center;justify-content:space-between;position:sticky;top:0;z-index:100;box-shadow:0 2px 8px rgba(0,0,0,0.2)}
+.topbar-title{font-size:17px;font-weight:700}
+.topbar-sub{font-size:12px;opacity:.8;margin-top:2px}
+
+/* BOTTOM NAV */
+.bnav{position:fixed;bottom:0;left:0;right:0;background:#fff;display:flex;border-top:2px solid var(--border);z-index:100;box-shadow:0 -2px 10px rgba(0,0,0,.08)}
+.ni{flex:1;display:flex;flex-direction:column;align-items:center;padding:8px 2px 6px;cursor:pointer;color:var(--muted);font-size:10px;gap:2px;transition:color .2s}
+.ni.active{color:var(--green)}
+.ni .ic{font-size:20px}
+
+/* PAGES */
+.page{display:none;padding:12px}
+.page.active{display:block}
+
+/* CARD */
+.card{background:#fff;border-radius:var(--r);padding:14px;margin-bottom:12px;box-shadow:var(--shadow);border:1px solid var(--border)}
+.card-title{font-size:14px;font-weight:700;color:var(--green-dark);margin-bottom:10px}
+
+/* STATS */
+.sgrid{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-bottom:12px}
+.scard{background:#fff;border-radius:var(--r);padding:14px 12px;box-shadow:var(--shadow);border:1px solid var(--border);text-align:center}
+.scard.g{background:var(--green);color:#fff}
+.scard.gold{background:var(--gold);color:#fff}
+.sv{font-size:19px;font-weight:700;margin-bottom:2px}
+.sl{font-size:11px;opacity:.85}
+
+/* MOSQUE HEADER */
+.mhdr{background:linear-gradient(135deg,var(--green-dark),var(--green-light));color:#fff;border-radius:var(--r);padding:16px;margin-bottom:12px;text-align:center}
+.mname{font-size:20px;font-weight:700;margin-bottom:4px}
+.msub{font-size:13px;opacity:.85}
+.arabic{font-size:22px;margin-bottom:6px}
+
+/* BUTTONS */
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:6px;padding:10px 16px;border-radius:8px;border:none;cursor:pointer;font-family:'Hind Siliguri',sans-serif;font-size:14px;font-weight:600;transition:all .2s;text-align:center}
+.btn-p{background:var(--green);color:#fff;width:100%;padding:13px;border-radius:10px;font-size:15px}
+.btn-p:active{background:var(--green-dark)}
+.btn-s{background:var(--bg);color:var(--green);border:1.5px solid var(--green)}
+.btn-d{background:var(--red);color:#fff}
+.btn-sm{padding:6px 12px;font-size:12px;border-radius:6px;width:auto}
+.btn-wa{background:#25D366;color:#fff}
+.btn-sms{background:#007AFF;color:#fff}
+
+/* FORM */
+.fg{margin-bottom:12px}
+.fl{font-size:13px;font-weight:600;color:var(--green-dark);margin-bottom:5px;display:block}
+.fi{width:100%;padding:11px 12px;border:1.5px solid var(--border);border-radius:8px;font-family:'Hind Siliguri',sans-serif;font-size:14px;color:var(--text);background:#fff;transition:border .2s}
+.fi:focus{outline:none;border-color:var(--green)}
+select.fi{appearance:none;padding-left:12px}
+.frow{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+
+/* LIST */
+.li{display:flex;align-items:center;padding:11px 12px;background:#fff;border-radius:8px;margin-bottom:8px;border:1px solid var(--border);gap:10px}
+.av{width:40px;height:40px;border-radius:50%;background:var(--green);color:#fff;display:flex;align-items:center;justify-content:center;font-size:15px;font-weight:700;flex-shrink:0}
+.av.r{background:var(--red)}
+.av.gold{background:var(--gold)}
+.ii{flex:1;min-width:0}
+.in{font-weight:600;font-size:14px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.is{font-size:12px;color:var(--muted);margin-top:2px}
+.amt{font-weight:700;color:var(--green);font-size:14px}
+.amt.r{color:var(--red)}
+
+/* BADGE */
+.bdg{display:inline-block;padding:2px 8px;border-radius:20px;font-size:11px;font-weight:600}
+.bg{background:var(--green-bg);color:var(--green)}
+.br{background:var(--red-light);color:var(--red)}
+.bgold{background:#fff8e6;color:var(--gold)}
+
+/* TABS */
+.tabs{display:flex;background:var(--bg);border-radius:10px;padding:3px;margin-bottom:12px}
+.tab{flex:1;padding:8px;text-align:center;border-radius:8px;font-size:13px;font-weight:600;cursor:pointer;color:var(--muted);transition:all .2s}
+.tab.active{background:#fff;color:var(--green);box-shadow:0 1px 4px rgba(0,0,0,.1)}
+
+/* MODAL */
+.moverlay{display:none;position:fixed;inset:0;background:rgba(0,0,0,.5);z-index:200;align-items:flex-end;justify-content:center}
+.moverlay.open{display:flex}
+.modal{background:#fff;border-radius:20px 20px 0 0;width:100%;max-height:90vh;overflow-y:auto;padding:20px 16px 34px;animation:sup .3s ease}
+@keyframes sup{from{transform:translateY(100%)}to{transform:translateY(0)}}
+.mhandle{width:40px;height:4px;background:var(--border);border-radius:2px;margin:0 auto 16px}
+.mtitle{font-size:17px;font-weight:700;color:var(--green-dark);margin-bottom:16px;text-align:center}
+
+/* CONFIRM MODAL */
+.confirm-box{background:#fff;border-radius:16px;width:calc(100% - 40px);padding:24px 20px;animation:cfade .2s ease;max-width:340px}
+@keyframes cfade{from{opacity:0;transform:scale(.95)}to{opacity:1;transform:scale(1)}}
+.confirm-title{font-size:16px;font-weight:700;text-align:center;margin-bottom:8px}
+.confirm-msg{font-size:14px;color:var(--muted);text-align:center;margin-bottom:20px;line-height:1.5}
+.confirm-btns{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.moverlay.center{align-items:center}
+
+/* SECTION HEADER */
+.sh{display:flex;align-items:center;justify-content:space-between;margin-bottom:10px}
+.st{font-size:15px;font-weight:700;color:var(--green-dark)}
+
+/* SEARCH */
+.sbox{position:relative;margin-bottom:12px}
+.sinput{width:100%;padding:10px 12px 10px 38px;border:1.5px solid var(--border);border-radius:8px;font-family:'Hind Siliguri',sans-serif;font-size:14px}
+.sicon{position:absolute;right:12px;top:50%;transform:translateY(-50%);font-size:16px;color:var(--muted)}
+
+/* TOAST */
+.toast{position:fixed;top:70px;left:50%;transform:translateX(-50%);background:var(--green-dark);color:#fff;padding:10px 20px;border-radius:8px;font-size:13px;font-weight:600;z-index:999;opacity:0;transition:opacity .3s;pointer-events:none;white-space:nowrap;max-width:90vw;text-align:center}
+.toast.show{opacity:1}
+
+/* MONTH NAV */
+.mnav{display:flex;align-items:center;justify-content:space-between;background:#fff;border-radius:10px;padding:10px 14px;margin-bottom:12px;border:1px solid var(--border)}
+.mbtn{font-size:20px;cursor:pointer;color:var(--green);padding:4px 10px;user-select:none}
+.mlabel{font-weight:700;font-size:15px;color:var(--green-dark)}
+
+/* PROGRESS */
+.prog{background:var(--bg);border-radius:20px;height:8px;overflow:hidden;margin-top:6px}
+.progb{height:100%;background:var(--green);border-radius:20px;transition:width .4s}
+
+/* REMINDER */
+.ri{background:#fff;border-radius:8px;border:1px solid var(--border);padding:12px;margin-bottom:8px}
+.ri.done{opacity:.5}
+.rt{font-weight:600;font-size:14px}
+.rm{font-size:12px;color:var(--muted);margin-top:3px}
+
+/* REPORT */
+.rrow{display:flex;justify-content:space-between;padding:8px 0;border-bottom:1px solid var(--border);font-size:14px}
+.rrow:last-child{border-bottom:none}
+.rtot{font-weight:700;color:var(--green-dark)}
+
+/* QUICK ACTIONS */
+.qa{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-bottom:12px}
+.qb{background:#fff;border:1.5px solid var(--border);border-radius:var(--r);padding:14px 10px;text-align:center;cursor:pointer;transition:all .2s;-webkit-tap-highlight-color:transparent}
+.qb:active{background:var(--green-bg);border-color:var(--green)}
+.qi{font-size:24px;margin-bottom:4px}
+.qt{font-size:12px;font-weight:600;color:var(--text)}
+
+/* RECEIPT */
+.rcpt{background:#fff;border:1px dashed var(--border);border-radius:8px;padding:16px;text-align:center;font-size:13px;line-height:1.9}
+.rcpt-title{font-size:16px;font-weight:700;color:var(--green-dark)}
+.rcpt-line{border-top:1px dashed var(--border);margin:8px 0}
+
+/* SALARY */
+.salrow{display:flex;align-items:center;justify-content:space-between;padding:10px;background:#fff;border-radius:8px;border:1px solid var(--border);margin-bottom:8px}
+
+/* ASSET CONDITION */
+.cg{color:#2d8f55;font-weight:600;font-size:12px}
+.cf{color:var(--gold);font-weight:600;font-size:12px}
+.cp{color:var(--red);font-weight:600;font-size:12px}
+
+/* DIVIDER */
+.div{height:1px;background:var(--border);margin:12px 0}
+
+/* EMPTY */
+.empty{text-align:center;padding:30px 20px;color:var(--muted)}
+.eic{font-size:40px;margin-bottom:8px}
+.etx{font-size:14px}
+
+/* ALARM BADGE */
+.alarm-badge{position:fixed;top:65px;right:12px;background:var(--red);color:#fff;border-radius:50%;width:22px;height:22px;display:flex;align-items:center;justify-content:center;font-size:11px;font-weight:700;z-index:101;display:none}
+</style>
+</head>
+<body>
+
+<div class="topbar" id="topbar">
+  <div>
+    <div class="topbar-title" id="ttitle">🕌 মসজিদ ম্যানেজার</div>
+    <div class="topbar-sub" id="tsub"></div>
+  </div>
+  <div style="display:flex;align-items:center;gap:12px;">
+    <div id="alarmBadge" style="background:var(--red);color:#fff;border-radius:12px;padding:2px 8px;font-size:12px;font-weight:700;display:none" onclick="showPage('reports');switchReportTab('reminders')">🔔</div>
+    <div style="font-size:22px;cursor:pointer" onclick="showPage('settings')">⚙️</div>
+  </div>
+</div>
+
+<div class="toast" id="toast"></div>
+
+<!-- ======= PAGES ======= -->
+
+<!-- DASHBOARD -->
+<div class="page active" id="page-dashboard">
+  <div class="mhdr">
+    <div class="arabic">بِسْمِ اللَّهِ الرَّحْمَنِ الرَّحِيمِ</div>
+    <div class="mname" id="dname">মসজিদের নাম</div>
+    <div class="msub" id="dsub"></div>
+  </div>
+  <div class="sgrid">
+    <div class="scard g"><div class="sv" id="dincome">৳০</div><div class="sl">এই মাসে আয়</div></div>
+    <div class="scard gold"><div class="sv" id="dexpense">৳০</div><div class="sl">এই মাসে খরচ</div></div>
+  </div>
+  <div class="sgrid">
+    <div class="scard" style="background:var(--green-bg)"><div class="sv" id="dbalance" style="color:var(--green)">৳০</div><div class="sl" style="color:var(--muted)">ব্যালেন্স</div></div>
+    <div class="scard" style="background:var(--red-light)"><div class="sv" id="ddue" style="color:var(--red)">০ জন</div><div class="sl" style="color:var(--muted)">চাঁদা বাকি</div></div>
+  </div>
+  <div class="sh"><div class="st">⚡ দ্রুত কাজ</div></div>
+  <div class="qa">
+    <div class="qb" onclick="openModal('incomeModal')"><div class="qi">💰</div><div class="qt">আয় যোগ করুন</div></div>
+    <div class="qb" onclick="openModal('expenseModal')"><div class="qi">💸</div><div class="qt">খরচ যোগ করুন</div></div>
+    <div class="qb" onclick="showPage('members')"><div class="qi">👥</div><div class="qt">সদস্য তালিকা</div></div>
+    <div class="qb" onclick="openModal('reminderModal')"><div class="qi">🔔</div><div class="qt">রিমাইন্ডার</div></div>
+  </div>
+  <div class="sh"><div class="st">🔔 আজকের কাজ</div></div>
+  <div id="todayR"></div>
+  <div class="sh" style="margin-top:4px"><div class="st">📋 সাম্প্রতিক লেনদেন</div></div>
+  <div id="recentTx"></div>
+</div>
+
+<!-- MEMBERS -->
+<div class="page" id="page-members">
+  <div class="tabs">
+    <div class="tab active" id="tab-roll" onclick="mTab('roll')">চাঁদার রোল</div>
+    <div class="tab" id="tab-mlist" onclick="mTab('mlist')">সদস্য তালিকা</div>
+  </div>
+  <div id="rollTab">
+    <div class="mnav">
+      <div class="mbtn" onclick="rollMonth(-1)">◀</div>
+      <div class="mlabel" id="rollLabel"></div>
+      <div class="mbtn" onclick="rollMonth(1)">▶</div>
+    </div>
+    <div class="card" style="padding:10px 12px;margin-bottom:12px">
+      <div style="display:flex;justify-content:space-between;font-size:13px">
+        <span>মোট: <b id="rtotal">০</b></span>
+        <span style="color:var(--green)">দিয়েছে: <b id="rpaid">০</b></span>
+        <span style="color:var(--red)">বাকি: <b id="rdue">০</b></span>
+      </div>
+      <div class="prog"><div class="progb" id="rprog" style="width:0%"></div></div>
+    </div>
+    <div id="rollList"></div>
+  </div>
+  <div id="mlistTab" style="display:none">
+    <div class="sbox"><input class="sinput" id="msearch" placeholder="সদস্য খুঁজুন..." oninput="renderMList()"><span class="sicon">🔍</span></div>
+    <button class="btn btn-p" style="margin-bottom:12px" onclick="openModal('memberModal')">+ নতুন সদস্য যোগ করুন</button>
+    <div id="mlistEl"></div>
+  </div>
+</div>
+
+<!-- TRANSACTIONS -->
+<div class="page" id="page-tx">
+  <div class="tabs">
+    <div class="tab active" id="tab-inc" onclick="txTab('inc')">আয়</div>
+    <div class="tab" id="tab-exp" onclick="txTab('exp')">খরচ</div>
+    <div class="tab" id="tab-sal" onclick="txTab('sal')">বেতন</div>
+  </div>
+  <div id="incTab">
+    <div class="sh"><div class="st">💰 আয়ের তালিকা</div><button class="btn btn-p btn-sm" onclick="openModal('incomeModal')">+ যোগ করুন</button></div>
+    <div id="incList"></div>
+  </div>
+  <div id="expTab" style="display:none">
+    <div class="sh"><div class="st">💸 খরচের তালিকা</div><button class="btn btn-p btn-sm" onclick="openModal('expenseModal')">+ যোগ করুন</button></div>
+    <div id="expList"></div>
+  </div>
+  <div id="salTab" style="display:none">
+    <div class="card">
+      <div class="card-title">👨‍🏫 হুজুরের মাসিক বেতন</div>
+      <div style="display:flex;gap:8px">
+        <input class="fi" id="salInput" type="number" placeholder="বেতনের পরিমাণ (টাকা)" style="flex:1">
+        <button class="btn btn-p btn-sm" onclick="saveSalary()">সেট করুন</button>
+      </div>
+      <div style="margin-top:8px;font-size:13px;color:var(--muted)">বর্তমান: <b id="curSal" style="color:var(--green)">সেট করা হয়নি</b></div>
+    </div>
+    <div id="salList"></div>
+  </div>
+</div>
+
+<!-- PROJECTS -->
+<div class="page" id="page-proj">
+  <div class="tabs">
+    <div class="tab active" id="tab-prj" onclick="projTab('prj')">প্রকল্প</div>
+    <div class="tab" id="tab-ast" onclick="projTab('ast')">সম্পদ</div>
+    <div class="tab" id="tab-grn" onclick="projTab('grn')">ধান/চাল</div>
+  </div>
+  <div id="prjTab">
+    <div class="sh"><div class="st">🏗️ উন্নয়ন প্রকল্প</div><button class="btn btn-p btn-sm" onclick="openModal('projectModal')">+ নতুন</button></div>
+    <div id="prjList"></div>
+  </div>
+  <div id="astTab" style="display:none">
+    <div class="sh"><div class="st">📦 সম্পদ তালিকা</div><button class="btn btn-p btn-sm" onclick="openModal('assetModal')">+ যোগ করুন</button></div>
+    <div id="astList"></div>
+  </div>
+  <div id="grnTab" style="display:none">
+    <div class="sh"><div class="st">🌾 ধান/চাল কালেকশন</div><button class="btn btn-p btn-sm" onclick="openModal('grainModal')">+ এন্ট্রি</button></div>
+    <div class="card" style="margin-bottom:12px">
+      <div style="display:flex;justify-content:space-between;margin-bottom:4px"><span style="font-size:13px">মোট সংগ্রহ:</span><b id="gTotal" style="color:var(--green)">০ কেজি</b></div>
+      <div style="display:flex;justify-content:space-between"><span style="font-size:13px">বিক্রয় আয়:</span><b id="gIncome" style="color:var(--gold)">৳০</b></div>
+    </div>
+    <div id="grnList"></div>
+  </div>
+</div>
+
+<!-- REPORTS -->
+<div class="page" id="page-rep">
+  <div class="tabs">
+    <div class="tab active" id="tab-rmon" onclick="repTab('rmon')">মাসিক</div>
+    <div class="tab" id="tab-ryr" onclick="repTab('ryr')">বার্ষিক</div>
+    <div class="tab" id="tab-rrem" onclick="repTab('rrem')">রিমাইন্ডার</div>
+  </div>
+  <div id="rmonTab">
+    <div class="mnav">
+      <div class="mbtn" onclick="repMonth(-1)">◀</div>
+      <div class="mlabel" id="repLabel"></div>
+      <div class="mbtn" onclick="repMonth(1)">▶</div>
+    </div>
+    <div class="card"><div class="card-title">📊 মাসিক রিপোর্ট</div><div id="monRep"></div></div>
+    <button class="btn btn-s" style="width:100%;margin-top:4px" onclick="printReport()">🖨️ প্রিন্ট করুন</button>
+  </div>
+  <div id="ryrTab" style="display:none">
+    <div class="card"><div class="card-title">📅 বার্ষিক সারসংক্ষেপ — <span id="repYear"></span></div><div id="yrRep"></div></div>
+  </div>
+  <div id="rremTab" style="display:none">
+    <div class="sh"><div class="st">🔔 সকল রিমাইন্ডার</div><button class="btn btn-p btn-sm" onclick="openModal('reminderModal')">+ যোগ করুন</button></div>
+    <div id="allRem"></div>
+  </div>
+</div>
+
+<!-- SETTINGS -->
+<div class="page" id="page-settings">
+  <div class="card">
+    <div class="card-title">🕌 মসজিদের তথ্য</div>
+    <div class="fg"><label class="fl">মসজিদের নাম</label><input class="fi" id="sName" placeholder="যেমন: আল-নূর জামে মসজিদ"></div>
+    <div class="fg"><label class="fl">এলাকা/গ্রাম</label><input class="fi" id="sArea" placeholder="যেমন: উত্তর পাড়া, ঢাকা"></div>
+    <div class="fg"><label class="fl">ইমামের নাম</label><input class="fi" id="sImam" placeholder="হুজুরের নাম"></div>
+    <button class="btn btn-p" onclick="saveSettings()">💾 সেভ করুন</button>
+  </div>
+
+  <div class="card">
+    <div class="card-title">📂 ডেটা ব্যাকআপ</div>
+    <div style="display:flex;gap:10px;flex-direction:column">
+      <button class="btn btn-s" onclick="exportData()">📤 Export — ব্যাকআপ নিন</button>
+      <label class="btn btn-s" style="cursor:pointer">📥 Import — ব্যাকআপ ফেরত আনুন<input type="file" accept=".json" style="display:none" onchange="importData(event)"></label>
+    </div>
+    <div style="height:1px;background:var(--border);margin:14px 0"></div>
+    <div style="font-size:13px;color:var(--muted);margin-bottom:10px">⚠️ সব ডেটা মুছে ফেলতে চাইলে — আগে অবশ্যই Export করুন।</div>
+    <button class="btn btn-d btn-sm" onclick="clearAll()">🗑️ সব ডেটা মুছুন</button>
+  </div>
+
+  <div class="card">
+    <div class="card-title">👨‍💼 কমিটি তালিকা</div>
+    <div id="comList" style="margin-bottom:10px"></div>
+    <button class="btn btn-p" onclick="openModal('committeeModal')">+ কমিটি সদস্য যোগ করুন</button>
+  </div>
+
+  <!-- DEVELOPER INFO -->
+  <div class="card" style="background:linear-gradient(135deg,#0f4a28,#1a6b3c);color:#fff;text-align:center">
+    <div style="font-size:13px;opacity:.8;margin-bottom:6px;letter-spacing:1px">ডেভেলপার</div>
+    <div style="font-size:18px;font-weight:700;margin-bottom:4px">Zahidul Islam</div>
+    <div style="height:1px;background:rgba(255,255,255,.2);margin:10px 0"></div>
+    <div style="display:flex;flex-direction:column;gap:8px">
+      <a href="https://www.facebook.com/share/1CwUNVrZ5W/" target="_blank"
+         style="display:flex;align-items:center;justify-content:center;gap:8px;background:rgba(255,255,255,.15);border-radius:8px;padding:10px;color:#fff;text-decoration:none;font-size:14px;font-weight:600">
+        <span style="font-size:20px">📘</span> Facebook এ যোগাযোগ করুন
+      </a>
+      <a href="https://t.me/zahidbd24" target="_blank"
+         style="display:flex;align-items:center;justify-content:center;gap:8px;background:rgba(255,255,255,.15);border-radius:8px;padding:10px;color:#fff;text-decoration:none;font-size:14px;font-weight:600">
+        <span style="font-size:20px">✈️</span> Telegram: @zahidbd24
+      </a>
+    </div>
+    <div style="margin-top:12px;font-size:11px;opacity:.6">মসজিদ ম্যানেজার v1.0</div>
+  </div>
+</div>
+
+<!-- ======= MODALS ======= -->
+
+<!-- MEMBER -->
+<div class="moverlay" id="memberModal">
+  <div class="modal">
+    <div class="mhandle"></div>
+    <div class="mtitle">👤 নতুন সদস্য</div>
+    <div class="fg"><label class="fl">পূর্ণ নাম *</label><input class="fi" id="mName" placeholder="সদস্যের নাম"></div>
+    <div class="fg"><label class="fl">ফোন নম্বর</label><input class="fi" id="mPhone" type="tel" placeholder="01XXXXXXXXX"></div>
+    <div class="fg"><label class="fl">ঠিকানা</label><input class="fi" id="mAddr" placeholder="বাড়ি/পাড়া"></div>
+    <div class="fg"><label class="fl">মাসিক চাঁদা (টাকা) *</label><input class="fi" id="mAmt" type="number" placeholder="০"></div>
+    <button class="btn btn-p" onclick="addMember()">✅ সদস্য যোগ করুন</button>
+    <button class="btn btn-s" style="width:100%;margin-top:8px" onclick="closeModal('memberModal')">বাতিল</button>
+  </div>
+</div>
+
+<!-- INCOME -->
+<div class="moverlay" id="incomeModal">
+  <div class="modal">
+    <div class="mhandle"></div>
+    <div class="mtitle">💰 আয় যোগ করুন</div>
+    <div class="fg"><label class="fl">দাতার নাম</label><input class="fi" id="iName" placeholder="নাম লিখুন"></div>
+    <div class="fg"><label class="fl">পরিমাণ (টাকা) *</label><input class="fi" id="iAmt" type="number" placeholder="০"></div>
+    <div class="fg"><label class="fl">ক্যাটাগরি *</label>
+      <select class="fi" id="iCat">
+        <option>মাসিক চাঁদা</option><option>বিশেষ দান</option><option>ঈদ কালেকশন</option>
+        <option>রমজান কালেকশন</option><option>ফিতরা</option><option>যাকাত</option><option>অন্যান্য</option>
+      </select>
+    </div>
+    <div class="fg"><label class="fl">তারিখ</label><input class="fi" id="iDate" type="date"></div>
+    <div class="fg"><label class="fl">নোট</label><input class="fi" id="iNote" placeholder="প্রয়োজনে লিখুন"></div>
+    <button class="btn btn-p" onclick="addIncome()">✅ সেভ করুন</button>
+    <button class="btn btn-s" style="width:100%;margin-top:8px" onclick="closeModal('incomeModal')">বাতিল</button>
+  </div>
+</div>
+
+<!-- EXPENSE -->
+<div class="moverlay" id="expenseModal">
+  <div class="modal">
+    <div class="mhandle"></div>
+    <div class="mtitle">💸 খরচ যোগ করুন</div>
+    <div class="fg"><label class="fl">পরিমাণ (টাকা) *</label><input class="fi" id="eAmt" type="number" placeholder="০"></div>
+    <div class="fg"><label class="fl">ক্যাটাগরি *</label>
+      <select class="fi" id="eCat">
+        <option>হুজুরের বেতন</option><option>বিদ্যুৎ বিল</option><option>পানির বিল</option>
+        <option>মেরামত</option><option>পরিষ্কার</option><option>অনুষ্ঠান খরচ</option><option>অন্যান্য</option>
+      </select>
+    </div>
+    <div class="fg"><label class="fl">কাকে দেওয়া হয়েছে</label><input class="fi" id="ePaid" placeholder="নাম"></div>
+    <div class="fg"><label class="fl">তারিখ</label><input class="fi" id="eDate" type="date"></div>
+    <div class="fg"><label class="fl">নোট</label><input class="fi" id="eNote" placeholder="প্রয়োজনে লিখুন"></div>
+    <button class="btn btn-p" onclick="addExpense()">✅ সেভ করুন</button>
+    <button class="btn btn-s" style="width:100%;margin-top:8px" onclick="closeModal('expenseModal')">বাতিল</button>
+  </div>
+</div>
+
+<!-- PROJECT -->
+<div class="moverlay" id="projectModal">
+  <div class="modal">
+    <div class="mhandle"></div>
+    <div class="mtitle">🏗️ নতুন প্রকল্প</div>
+    <div class="fg"><label class="fl">প্রকল্পের নাম *</label><input class="fi" id="pName" placeholder="যেমন: মসজিদ সম্প্রসারণ"></div>
+    <div class="fg"><label class="fl">মোট বাজেট (টাকা)</label><input class="fi" id="pBudget" type="number" placeholder="০"></div>
+    <div class="fg"><label class="fl">বিবরণ</label><input class="fi" id="pDesc" placeholder="প্রকল্পের বিস্তারিত"></div>
+    <button class="btn btn-p" onclick="addProject()">✅ প্রকল্প তৈরি করুন</button>
+    <button class="btn btn-s" style="width:100%;margin-top:8px" onclick="closeModal('projectModal')">বাতিল</button>
+  </div>
+</div>
+
+<!-- ASSET -->
+<div class="moverlay" id="assetModal">
+  <div class="modal">
+    <div class="mhandle"></div>
+    <div class="mtitle">📦 সম্পদ যোগ করুন</div>
+    <div class="fg"><label class="fl">সম্পদের নাম *</label><input class="fi" id="asName" placeholder="যেমন: সিলিং ফ্যান"></div>
+    <div class="frow">
+      <div class="fg"><label class="fl">পরিমাণ</label><input class="fi" id="asQty" type="number" placeholder="১" value="1"></div>
+      <div class="fg"><label class="fl">অবস্থা</label><select class="fi" id="asCond"><option>ভালো</option><option>মোটামুটি</option><option>খারাপ</option></select></div>
+    </div>
+    <div class="fg"><label class="fl">ক্রয়মূল্য (টাকা)</label><input class="fi" id="asPrice" type="number" placeholder="০"></div>
+    <div class="fg"><label class="fl">নোট</label><input class="fi" id="asNote" placeholder="প্রয়োজনে লিখুন"></div>
+    <button class="btn btn-p" onclick="addAsset()">✅ সেভ করুন</button>
+    <button class="btn btn-s" style="width:100%;margin-top:8px" onclick="closeModal('assetModal')">বাতিল</button>
+  </div>
+</div>
+
+<!-- GRAIN -->
+<div class="moverlay" id="grainModal">
+  <div class="modal">
+    <div class="mhandle"></div>
+    <div class="mtitle">🌾 ধান/চাল এন্ট্রি</div>
+    <div class="fg"><label class="fl">দাতার নাম *</label><input class="fi" id="gName" placeholder="নাম"></div>
+    <div class="frow">
+      <div class="fg"><label class="fl">পরিমাণ (কেজি) *</label><input class="fi" id="gAmt" type="number" placeholder="০"></div>
+      <div class="fg"><label class="fl">ধরন</label><select class="fi" id="gType"><option>ধান</option><option>চাল</option><option>গম</option></select></div>
+    </div>
+    <div class="fg"><label class="fl">বিক্রয় মূল্য (টাকা)</label><input class="fi" id="gPrice" type="number" placeholder="০ — না বিক্রি হলে খালি রাখুন"></div>
+    <div class="fg"><label class="fl">তারিখ</label><input class="fi" id="gDate" type="date"></div>
+    <button class="btn btn-p" onclick="addGrain()">✅ সেভ করুন</button>
+    <button class="btn btn-s" style="width:100%;margin-top:8px" onclick="closeModal('grainModal')">বাতিল</button>
+  </div>
+</div>
+
+<!-- REMINDER -->
+<div class="moverlay" id="reminderModal">
+  <div class="modal">
+    <div class="mhandle"></div>
+    <div class="mtitle">🔔 রিমাইন্ডার যোগ করুন</div>
+    <div class="fg"><label class="fl">কাজের বিবরণ *</label><input class="fi" id="rTitle" placeholder="যেমন: দোকান থেকে ১০০ টাকা আনতে হবে"></div>
+    <div class="frow">
+      <div class="fg"><label class="fl">তারিখ *</label><input class="fi" id="rDate" type="date"></div>
+      <div class="fg"><label class="fl">সময়</label><input class="fi" id="rTime" type="time"></div>
+    </div>
+    <div class="fg"><label class="fl">দায়িত্বপ্রাপ্ত ব্যক্তি</label><input class="fi" id="rPerson" placeholder="নাম"></div>
+    <div class="fg"><label class="fl">নোট</label><input class="fi" id="rNote" placeholder="বিস্তারিত"></div>
+    <div class="fg" style="background:var(--green-bg);padding:10px;border-radius:8px;font-size:13px;color:var(--green-dark)">
+      ℹ️ নির্ধারিত সময়ে <b>ব্রাউজার নোটিফিকেশন</b> আসবে। অ্যাপ খোলা না থাকলেও কাজ করবে।
+    </div>
+    <button class="btn btn-p" onclick="addReminder()">✅ সেভ করুন</button>
+    <button class="btn btn-s" style="width:100%;margin-top:8px" onclick="closeModal('reminderModal')">বাতিল</button>
+  </div>
+</div>
+
+<!-- COMMITTEE -->
+<div class="moverlay" id="committeeModal">
+  <div class="modal">
+    <div class="mhandle"></div>
+    <div class="mtitle">👨‍💼 কমিটি সদস্য</div>
+    <div class="fg"><label class="fl">নাম *</label><input class="fi" id="cName" placeholder="নাম"></div>
+    <div class="fg"><label class="fl">পদ *</label><select class="fi" id="cRole"><option>সভাপতি</option><option>সেক্রেটারি</option><option>কোষাধ্যক্ষ</option><option>সদস্য</option><option>মুয়াজ্জিন</option><option>ইমাম</option></select></div>
+    <div class="fg"><label class="fl">ফোন নম্বর</label><input class="fi" id="cPhone" type="tel" placeholder="01XXXXXXXXX"></div>
+    <button class="btn btn-p" onclick="addCommittee()">✅ যোগ করুন</button>
+    <button class="btn btn-s" style="width:100%;margin-top:8px" onclick="closeModal('committeeModal')">বাতিল</button>
+  </div>
+</div>
+
+<!-- PAYMENT -->
+<div class="moverlay" id="payModal">
+  <div class="modal">
+    <div class="mhandle"></div>
+    <div class="mtitle" id="payTitle">💰 চাঁদা এন্ট্রি</div>
+    <input type="hidden" id="payMid">
+    <div class="fg"><label class="fl">পরিমাণ (টাকা)</label><input class="fi" id="payAmt" type="number" placeholder="০"></div>
+    <div class="fg"><label class="fl">তারিখ</label><input class="fi" id="payDate" type="date"></div>
+    <div class="fg"><label class="fl">নোট</label><input class="fi" id="payNote" placeholder="প্রয়োজনে লিখুন"></div>
+    <button class="btn btn-p" onclick="savePayment()">✅ সেভ করুন</button>
+    <button class="btn btn-s" style="width:100%;margin-top:8px" onclick="closeModal('payModal')">বাতিল</button>
+  </div>
+</div>
+
+<!-- RECEIPT -->
+<div class="moverlay" id="receiptModal">
+  <div class="modal">
+    <div class="mhandle"></div>
+    <div class="mtitle">🧾 রসিদ</div>
+    <div class="rcpt" id="rcptContent"></div>
+    <div style="display:flex;gap:8px;margin-top:14px;flex-direction:column">
+      <button class="btn btn-wa" onclick="sendWA()">📲 WhatsApp এ পাঠান</button>
+      <button class="btn btn-sms" onclick="sendSMS()">📱 SMS পাঠান</button>
+      <button class="btn btn-s" onclick="closeModal('receiptModal')">বন্ধ করুন</button>
+    </div>
+  </div>
+</div>
+
+<!-- PROJECT DONATION -->
+<div class="moverlay" id="donationModal">
+  <div class="modal">
+    <div class="mhandle"></div>
+    <div class="mtitle">💝 প্রকল্পে দান যোগ করুন</div>
+    <input type="hidden" id="donPid">
+    <div class="fg"><label class="fl">দাতার নাম *</label><input class="fi" id="donName" placeholder="নাম"></div>
+    <div class="fg"><label class="fl">পরিমাণ (টাকা) *</label><input class="fi" id="donAmt" type="number" placeholder="০"></div>
+    <div class="fg"><label class="fl">তারিখ</label><input class="fi" id="donDate" type="date"></div>
+    <button class="btn btn-p" onclick="saveProjectDonation()">✅ সেভ করুন</button>
+    <button class="btn btn-s" style="width:100%;margin-top:8px" onclick="closeModal('donationModal')">বাতিল</button>
+  </div>
+</div>
+
+<!-- CONFIRM DIALOG -->
+<div class="moverlay center" id="confirmModal">
+  <div class="confirm-box">
+    <div class="confirm-title" id="confTitle">নিশ্চিত করুন</div>
+    <div class="confirm-msg" id="confMsg"></div>
+    <div class="confirm-btns">
+      <button class="btn btn-s" onclick="closeModal('confirmModal')">বাতিল</button>
+      <button class="btn btn-d" id="confOk" onclick="">হ্যাঁ, মুছুন</button>
+    </div>
+  </div>
+</div>
+
+<!-- BOTTOM NAV -->
+<nav class="bnav">
+  <div class="ni active" id="nav-dashboard" onclick="showPage('dashboard')"><span class="ic">🏠</span><span>হোম</span></div>
+  <div class="ni" id="nav-members" onclick="showPage('members')"><span class="ic">👥</span><span>সদস্য</span></div>
+  <div class="ni" id="nav-tx" onclick="showPage('tx')"><span class="ic">💰</span><span>হিসাব</span></div>
+  <div class="ni" id="nav-proj" onclick="showPage('proj')"><span class="ic">🏗️</span><span>প্রকল্প</span></div>
+  <div class="ni" id="nav-rep" onclick="showPage('rep')"><span class="ic">📊</span><span>রিপোর্ট</span></div>
+</nav>
+
+<script>
+// ========= DATA =========
+const DB = {
+  get: k => { try { return JSON.parse(localStorage.getItem(k)) || []; } catch { return []; } },
+  set: (k, v) => localStorage.setItem(k, JSON.stringify(v)),
+  getO: k => { try { return JSON.parse(localStorage.getItem(k)) || {}; } catch { return {}; } },
+  setO: (k, v) => localStorage.setItem(k, JSON.stringify(v))
+};
+const K = {
+  set:'msjd_set', mem:'msjd_mem', inc:'msjd_inc', exp:'msjd_exp',
+  prj:'msjd_prj', ast:'msjd_ast', grn:'msjd_grn', rem:'msjd_rem',
+  com:'msjd_com', pay:'msjd_pay', sal:'msjd_sal'
+};
+const BNM = ['জানুয়ারি','ফেব্রুয়ারি','মার্চ','এপ্রিল','মে','জুন','জুলাই','আগস্ট','সেপ্টেম্বর','অক্টোবর','নভেম্বর','ডিসেম্বর'];
+
+let rollD = new Date(), repD = new Date(), rcptData = null;
+
+// ========= UTILS =========
+function uid() { return Date.now().toString(36)+Math.random().toString(36).slice(2); }
+function toDay() { return new Date().toISOString().slice(0,10); }
+function fmt(n) { return '৳'+Number(n||0).toLocaleString('en-IN'); }
+function fmtD(d) { if(!d) return ''; const p=d.split('-'); return p[2]+'/'+p[1]+'/'+p[0]; }
+function mKey(d) { return d.getFullYear()+'-'+(d.getMonth()+1).toString().padStart(2,'0'); }
+function mLabel(d) { return BNM[d.getMonth()]+' '+d.getFullYear(); }
+
+function toast(msg, dur=2500) {
+  const t = document.getElementById('toast');
+  t.textContent = msg; t.classList.add('show');
+  setTimeout(()=>t.classList.remove('show'), dur);
+}
+
+// SAFE CONFIRM — replaces browser confirm()
+function safeConfirm(title, msg, onOk) {
+  document.getElementById('confTitle').textContent = title;
+  document.getElementById('confMsg').textContent = msg;
+  const btn = document.getElementById('confOk');
+  btn.onclick = () => { closeModal('confirmModal'); onOk(); };
+  openModal('confirmModal');
+}
+
+function openModal(id) {
+  document.getElementById(id).classList.add('open');
+  document.querySelectorAll('#'+id+' input[type=date]').forEach(d => { if(!d.value) d.value = toDay(); });
+}
+function closeModal(id) { document.getElementById(id).classList.remove('open'); }
+document.querySelectorAll('.moverlay').forEach(o => o.addEventListener('click', e => { if(e.target===o) o.classList.remove('open'); }));
+
+// ========= NAVIGATION =========
+function showPage(name) {
+  document.querySelectorAll('.page').forEach(p=>p.classList.remove('active'));
+  document.querySelectorAll('.ni').forEach(n=>n.classList.remove('active'));
+  document.getElementById('page-'+name).classList.add('active');
+  const n = document.getElementById('nav-'+name);
+  if(n) n.classList.add('active');
+  const r = {dashboard:renderDash, members:renderRoll, tx:renderTx, proj:renderProj, rep:renderRep, settings:renderSettings};
+  if(r[name]) r[name]();
+}
+
+// ========= SETTINGS =========
+function saveSettings() {
+  const s = { name:document.getElementById('sName').value.trim(), area:document.getElementById('sArea').value.trim(), imam:document.getElementById('sImam').value.trim() };
+  if(!s.name) { toast('⚠️ মসজিদের নাম দিন'); return; }
+  DB.setO(K.set, s); updateTopbar(); toast('✅ সেভ হয়েছে');
+}
+function renderSettings() {
+  const s = DB.getO(K.set);
+  document.getElementById('sName').value = s.name||'';
+  document.getElementById('sArea').value = s.area||'';
+  document.getElementById('sImam').value = s.imam||'';
+  renderCom();
+}
+function updateTopbar() {
+  const s = DB.getO(K.set);
+  document.getElementById('ttitle').textContent = s.name ? '🕌 '+s.name : '🕌 মসজিদ ম্যানেজার';
+  document.getElementById('tsub').textContent = BNM[new Date().getMonth()]+' '+new Date().getFullYear();
+}
+
+// ========= DASHBOARD =========
+function renderDash() {
+  const s = DB.getO(K.set);
+  document.getElementById('dname').textContent = s.name || 'মসজিদের নাম সেট করুন';
+  document.getElementById('dsub').textContent = (s.area||'')+(s.imam?' | ইমাম: '+s.imam:'');
+
+  const mk = mKey(new Date());
+  // Filter by YYYY-MM prefix
+  const incs = DB.get(K.inc).filter(i=>i.date&&i.date.slice(0,7)===mk);
+  const exps = DB.get(K.exp).filter(e=>e.date&&e.date.slice(0,7)===mk);
+  const tIn = incs.reduce((s,i)=>s+Number(i.amt||0),0);
+  const tEx = exps.reduce((s,e)=>s+Number(e.amt||0),0);
+
+  document.getElementById('dincome').textContent = fmt(tIn);
+  document.getElementById('dexpense').textContent = fmt(tEx);
+  document.getElementById('dbalance').textContent = fmt(tIn-tEx);
+
+  const mems = DB.get(K.mem).filter(m=>m.active!==false);
+  const pays = DB.get(K.pay).filter(p=>p.mk===mk);
+  const paidIds = pays.map(p=>p.mid);
+  const due = mems.filter(m=>!paidIds.includes(m.id)).length;
+  document.getElementById('ddue').textContent = due+' জন';
+
+  // Today reminders
+  const trem = DB.get(K.rem).filter(r=>!r.done&&r.date===toDay());
+  const el = document.getElementById('todayR');
+  el.innerHTML = trem.length === 0
+    ? '<div class="empty"><div class="eic">✅</div><div class="etx">আজকের কোনো কাজ নেই</div></div>'
+    : trem.map(r=>`<div class="ri">
+        <div style="display:flex;justify-content:space-between;align-items:start">
+          <div><div class="rt">${r.title}</div><div class="rm">${r.time||''} ${r.person?'| '+r.person:''}</div></div>
+          <button class="btn btn-sm" style="background:var(--green-bg);color:var(--green);white-space:nowrap" onclick="doneRem('${r.id}')">✓ সম্পন্ন</button>
+        </div></div>`).join('');
+
+  // Recent tx
+  const all = [
+    ...DB.get(K.inc).map(i=>({...i,tp:'in'})),
+    ...DB.get(K.exp).map(e=>({...e,tp:'ex'}))
+  ].sort((a,b)=>(b.date||'').localeCompare(a.date||'')).slice(0,5);
+
+  const rel = document.getElementById('recentTx');
+  rel.innerHTML = all.length === 0
+    ? '<div class="empty"><div class="eic">📋</div><div class="etx">এখনো কোনো লেনদেন নেই</div></div>'
+    : all.map(t=>`<div class="li">
+        <div class="av ${t.tp==='ex'?'r':''}">${t.tp==='in'?'💰':'💸'}</div>
+        <div class="ii"><div class="in">${t.name||t.paidTo||t.cat}</div><div class="is">${t.cat} · ${fmtD(t.date)}</div></div>
+        <div class="amt ${t.tp==='ex'?'r':''}">${t.tp==='in'?'+':'-'}${fmt(t.amt)}</div>
+      </div>`).join('');
+
+  updateAlarmBadge();
+}
+
+// ========= MEMBERS =========
+function mTab(t) {
+  document.getElementById('rollTab').style.display = t==='roll'?'block':'none';
+  document.getElementById('mlistTab').style.display = t==='mlist'?'block':'none';
+  document.getElementById('tab-roll').classList.toggle('active',t==='roll');
+  document.getElementById('tab-mlist').classList.toggle('active',t==='mlist');
+  if(t==='mlist') renderMList(); else renderRoll();
+}
+
+function addMember() {
+  const name = document.getElementById('mName').value.trim();
+  const amt = document.getElementById('mAmt').value;
+  if(!name||!amt) { toast('⚠️ নাম ও চাঁদার পরিমাণ দিন'); return; }
+  const mems = DB.get(K.mem);
+  const serial = String(mems.length+1).padStart(3,'0');
+  mems.push({id:uid(),serial,name,phone:document.getElementById('mPhone').value.trim(),addr:document.getElementById('mAddr').value.trim(),amt:Number(amt),active:true,joined:toDay()});
+  DB.set(K.mem, mems);
+  closeModal('memberModal');
+  ['mName','mPhone','mAddr','mAmt'].forEach(id=>document.getElementById(id).value='');
+  toast('✅ সদস্য যোগ হয়েছে');
+  renderMList();
+}
+
+function renderMList() {
+  const q = (document.getElementById('msearch')?.value||'').toLowerCase();
+  const mems = DB.get(K.mem).filter(m=>!q||m.name.toLowerCase().includes(q)||m.serial.includes(q));
+  const el = document.getElementById('mlistEl');
+  if(!mems.length) { el.innerHTML='<div class="empty"><div class="eic">👥</div><div class="etx">কোনো সদস্য নেই</div></div>'; return; }
+  el.innerHTML = mems.map(m=>`
+    <div class="li">
+      <div class="av" style="background:${m.active?'var(--green)':'#aaa'};font-size:12px">${m.serial}</div>
+      <div class="ii">
+        <div class="in">${m.name}</div>
+        <div class="is">${m.phone||'ফোন নেই'} · ${fmt(m.amt)}/মাস</div>
+      </div>
+      <div style="display:flex;flex-direction:column;gap:4px;align-items:flex-end">
+        <span class="bdg ${m.active?'bg':'br'}">${m.active?'সক্রিয়':'নিষ্ক্রিয়'}</span>
+        <button class="btn btn-sm btn-s" onclick="toggleMem('${m.id}')">${m.active?'নিষ্ক্রিয়':'সক্রিয়'} করুন</button>
+      </div>
+    </div>`).join('');
+}
+
+function toggleMem(id) {
+  const mems = DB.get(K.mem);
+  const m = mems.find(x=>x.id===id);
+  if(m) m.active=!m.active;
+  DB.set(K.mem,mems); renderMList(); toast('✅ আপডেট হয়েছে');
+}
+
+// ========= ROLL =========
+function rollMonth(d) { rollD.setMonth(rollD.getMonth()+d); renderRoll(); }
+
+function renderRoll() {
+  document.getElementById('rollLabel').textContent = mLabel(rollD);
+  const mems = DB.get(K.mem).filter(m=>m.active!==false);
+  const mk = mKey(rollD);
+  const pays = DB.get(K.pay).filter(p=>p.mk===mk);
+  const paidIds = pays.map(p=>p.mid);
+  const paid = mems.filter(m=>paidIds.includes(m.id)).length;
+  const due = mems.length - paid;
+  document.getElementById('rtotal').textContent = mems.length;
+  document.getElementById('rpaid').textContent = paid;
+  document.getElementById('rdue').textContent = due;
+  const pct = mems.length ? Math.round(paid/mems.length*100) : 0;
+  document.getElementById('rprog').style.width = pct+'%';
+
+  const el = document.getElementById('rollList');
+  if(!mems.length) { el.innerHTML='<div class="empty"><div class="eic">👥</div><div class="etx">সদস্য তালিকায় গিয়ে সদস্য যোগ করুন</div></div>'; return; }
+  el.innerHTML = mems.map(m=>{
+    const p = pays.find(x=>x.mid===m.id);
+    return `<div class="li">
+      <div class="av ${p?'':'r'}">${p?'✅':'❌'}</div>
+      <div class="ii">
+        <div class="in">${m.serial}. ${m.name}</div>
+        <div class="is">${p ? fmt(p.amt)+' · '+fmtD(p.date) : 'বাকি আছে · '+fmt(m.amt)}</div>
+      </div>
+      <div style="display:flex;flex-direction:column;gap:4px;align-items:flex-end">
+        ${p
+          ? `<button class="btn btn-sm btn-wa" onclick="showRcptByMember('${m.id}','${mk}')">🧾 রসিদ</button>`
+          : `<button class="btn btn-p btn-sm" onclick="openPay('${m.id}')">✅ দিয়েছে</button>`}
+      </div>
+    </div>`;
+  }).join('');
+}
+
+function openPay(mid) {
+  const m = DB.get(K.mem).find(x=>x.id===mid);
+  document.getElementById('payMid').value = mid;
+  document.getElementById('payTitle').textContent = '💰 '+m.name+' — চাঁদা';
+  document.getElementById('payAmt').value = m.amt;
+  document.getElementById('payDate').value = toDay();
+  document.getElementById('payNote').value = '';
+  openModal('payModal');
+}
+
+function savePayment() {
+  const mid = document.getElementById('payMid').value;
+  const amt = document.getElementById('payAmt').value;
+  const date = document.getElementById('payDate').value;
+  if(!amt) { toast('⚠️ পরিমাণ দিন'); return; }
+  const mk = mKey(rollD);
+  const pays = DB.get(K.pay).filter(p=>!(p.mid===mid&&p.mk===mk)); // remove old if exists
+  pays.push({id:uid(), mid, mk, amt:Number(amt), date, note:document.getElementById('payNote').value});
+  DB.set(K.pay, pays);
+
+  // Auto add to income
+  const m = DB.get(K.mem).find(x=>x.id===mid);
+  const incs = DB.get(K.inc);
+  incs.push({id:uid(), name:m.name, amt:Number(amt), cat:'মাসিক চাঁদা', date, note:mLabel(rollD)});
+  DB.set(K.inc, incs);
+
+  closeModal('payModal');
+  toast('✅ পেমেন্ট সেভ হয়েছে');
+  rcptData = {name:m.name, amt:Number(amt), date, cat:'মাসিক চাঁদা', month:mLabel(rollD), phone:m.phone||''};
+  setTimeout(()=>showRcpt(),300);
+  renderRoll();
+}
+
+function showRcptByMember(mid, mk) {
+  const m = DB.get(K.mem).find(x=>x.id===mid);
+  const p = DB.get(K.pay).find(x=>x.mid===mid&&x.mk===mk);
+  if(!p) return;
+  const d = new Date(Number(mk.split('-')[0]), Number(mk.split('-')[1])-1, 1);
+  rcptData = {name:m.name, amt:p.amt, date:p.date, cat:'মাসিক চাঁদা', month:mLabel(d), phone:m.phone||''};
+  showRcpt();
+}
+
+function showRcpt() {
+  const s = DB.getO(K.set);
+  const r = rcptData;
+  document.getElementById('rcptContent').innerHTML = `
+    <div class="rcpt-title">🕌 ${s.name||'মসজিদ'}</div>
+    <div style="font-size:12px;color:var(--muted)">${s.area||''}</div>
+    <div class="rcpt-line"></div>
+    <div><b>নাম:</b> ${r.name}</div>
+    <div><b>তারিখ:</b> ${fmtD(r.date)}</div>
+    <div><b>পরিমাণ:</b> ${fmt(r.amt)}</div>
+    <div><b>মাস:</b> ${r.month}</div>
+    <div><b>ধরন:</b> ${r.cat}</div>
+    <div class="rcpt-line"></div>
+    <div style="color:var(--green);font-size:15px">جزاك الله خيراً</div>
+    <div style="font-size:13px">জাযাকাল্লাহু খাইরান 🤲</div>`;
+  openModal('receiptModal');
+}
+
+function sendWA() {
+  const s = DB.getO(K.set); const r = rcptData;
+  const msg = `🕌 *${s.name||'মসজিদ'}*\n${s.area||''}\n━━━━━━━━━━━\n*নাম:* ${r.name}\n*তারিখ:* ${fmtD(r.date)}\n*পরিমাণ:* ${fmt(r.amt)}\n*মাস:* ${r.month}\n*ধরন:* ${r.cat}\n━━━━━━━━━━━\nجزاك الله خيراً 🤲`;
+  const ph = r.phone.replace(/\D/g,'');
+  window.open(ph ? `https://wa.me/88${ph}?text=${encodeURIComponent(msg)}` : `https://wa.me/?text=${encodeURIComponent(msg)}`, '_blank');
+}
+function sendSMS() {
+  const s = DB.getO(K.set); const r = rcptData;
+  const msg = `${s.name||'মসজিদ'}: ${r.name}, ${fmt(r.amt)}, ${r.month}, ${fmtD(r.date)}`;
+  const ph = r.phone.replace(/\D/g,'');
+  window.location.href = `sms:${ph}?body=${encodeURIComponent(msg)}`;
+}
+
+// ========= INCOME =========
+function txTab(t) {
+  ['inc','exp','sal'].forEach(x=>{
+    document.getElementById(x+'Tab').style.display=x===t?'block':'none';
+    document.getElementById('tab-'+x).classList.toggle('active',x===t);
+  });
+  if(t==='sal') renderSal();
+}
+
+function addIncome() {
+  const amt = document.getElementById('iAmt').value;
+  if(!amt) { toast('⚠️ পরিমাণ দিন'); return; }
+  const incs = DB.get(K.inc);
+  const entry = {id:uid(), name:document.getElementById('iName').value.trim(), amt:Number(amt), cat:document.getElementById('iCat').value, date:document.getElementById('iDate').value, note:document.getElementById('iNote').value};
+  incs.push(entry);
+  DB.set(K.inc, incs);
+  closeModal('incomeModal');
+  ['iName','iAmt','iNote'].forEach(id=>document.getElementById(id).value='');
+  toast('✅ আয় সেভ হয়েছে');
+  // Show receipt if name given
+  if(entry.name) {
+    rcptData = {name:entry.name, amt:Number(amt), date:entry.date, cat:entry.cat, month:mLabel(new Date(entry.date+'T00:00:00')), phone:''};
+    setTimeout(()=>showRcpt(),300);
+  }
+  renderIncList();
+}
+
+function renderIncList() {
+  const incs = DB.get(K.inc).slice().reverse();
+  const el = document.getElementById('incList');
+  if(!incs.length) { el.innerHTML='<div class="empty"><div class="eic">💰</div><div class="etx">কোনো আয় নেই</div></div>'; return; }
+  el.innerHTML = incs.map(i=>`
+    <div class="li">
+      <div class="av">💰</div>
+      <div class="ii"><div class="in">${i.name||i.cat}</div><div class="is">${i.cat} · ${fmtD(i.date)}</div></div>
+      <div style="text-align:left">
+        <div class="amt">+${fmt(i.amt)}</div>
+        <button class="btn btn-sm" style="background:var(--red-light);color:var(--red);margin-top:4px" onclick="delInc('${i.id}')">🗑️</button>
+      </div>
+    </div>`).join('');
+}
+
+function delInc(id) {
+  safeConfirm('আয় মুছুন?','এই এন্ট্রি চিরতরে মুছে যাবে।',()=>{
+    DB.set(K.inc, DB.get(K.inc).filter(i=>i.id!==id));
+    renderIncList(); toast('✅ মুছে গেছে');
+  });
+}
+
+// ========= EXPENSE =========
+function addExpense() {
+  const amt = document.getElementById('eAmt').value;
+  if(!amt) { toast('⚠️ পরিমাণ দিন'); return; }
+  const exps = DB.get(K.exp);
+  exps.push({id:uid(), amt:Number(amt), cat:document.getElementById('eCat').value, paidTo:document.getElementById('ePaid').value.trim(), date:document.getElementById('eDate').value, note:document.getElementById('eNote').value});
+  DB.set(K.exp, exps);
+  closeModal('expenseModal');
+  ['eAmt','ePaid','eNote'].forEach(id=>document.getElementById(id).value='');
+  toast('✅ খরচ সেভ হয়েছে');
+  renderExpList();
+}
+
+function renderExpList() {
+  const exps = DB.get(K.exp).slice().reverse();
+  const el = document.getElementById('expList');
+  if(!exps.length) { el.innerHTML='<div class="empty"><div class="eic">💸</div><div class="etx">কোনো খরচ নেই</div></div>'; return; }
+  el.innerHTML = exps.map(e=>`
+    <div class="li">
+      <div class="av r">💸</div>
+      <div class="ii"><div class="in">${e.cat}</div><div class="is">${e.paidTo||''} · ${fmtD(e.date)}</div></div>
+      <div style="text-align:left">
+        <div class="amt r">-${fmt(e.amt)}</div>
+        <button class="btn btn-sm" style="background:var(--red-light);color:var(--red);margin-top:4px" onclick="delExp('${e.id}')">🗑️</button>
+      </div>
+    </div>`).join('');
+}
+
+function delExp(id) {
+  safeConfirm('খরচ মুছুন?','এই এন্ট্রি চিরতরে মুছে যাবে।',()=>{
+    DB.set(K.exp, DB.get(K.exp).filter(e=>e.id!==id));
+    renderExpList(); toast('✅ মুছে গেছে');
+  });
+}
+
+function renderTx() { renderIncList(); renderExpList(); }
+
+// ========= SALARY =========
+function saveSalary() {
+  const v = document.getElementById('salInput').value;
+  if(!v) return;
+  DB.setO(K.sal,{...DB.getO(K.sal), monthly:Number(v)});
+  toast('✅ বেতন সেট হয়েছে'); renderSal();
+}
+
+function renderSal() {
+  const sal = DB.getO(K.sal);
+  document.getElementById('curSal').textContent = sal.monthly ? fmt(sal.monthly)+'/মাস' : 'সেট করা হয়নি';
+  if(sal.monthly) document.getElementById('salInput').value = sal.monthly;
+  const paid = sal.paid||{};
+  const months = [];
+  const d = new Date();
+  for(let i=0;i<12;i++) { const md=new Date(d.getFullYear(),d.getMonth()-i,1); months.push({key:mKey(md),label:mLabel(md)}); }
+  document.getElementById('salList').innerHTML = '<div class="card"><div class="card-title">📅 মাসভিত্তিক বেতন</div>' +
+    months.map(m=>`
+      <div class="salrow">
+        <div><div style="font-weight:600;font-size:14px">${m.label}</div><div style="font-size:12px;color:var(--muted)">${sal.monthly?fmt(sal.monthly):''}</div></div>
+        <div style="display:flex;align-items:center;gap:8px">
+          <span class="bdg ${paid[m.key]?'bg':'br'}">${paid[m.key]?'✅ দেওয়া হয়েছে':'❌ বাকি'}</span>
+          <button class="btn btn-sm ${paid[m.key]?'btn-s':'btn-p'}" onclick="toggleSal('${m.key}')">${paid[m.key]?'পূর্বাবস্থা':'দিয়েছি'}</button>
+        </div>
+      </div>`).join('') + '</div>';
+}
+
+function toggleSal(mk) {
+  const sal = DB.getO(K.sal);
+  if(!sal.paid) sal.paid={};
+  sal.paid[mk] = !sal.paid[mk];
+  DB.setO(K.sal,sal);
+  if(sal.paid[mk]&&sal.monthly) {
+    const exps=DB.get(K.exp);
+    const d=new Date(mk.split('-')[0],Number(mk.split('-')[1])-1,1);
+    exps.push({id:uid(),amt:sal.monthly,cat:'হুজুরের বেতন',paidTo:DB.getO(K.set).imam||'ইমাম',date:toDay(),note:mLabel(d)});
+    DB.set(K.exp,exps);
+  }
+  renderSal(); toast('✅ আপডেট হয়েছে');
+}
+
+// ========= PROJECTS =========
+function projTab(t) {
+  ['prj','ast','grn'].forEach(x=>{
+    document.getElementById(x+'Tab').style.display=x===t?'block':'none';
+    document.getElementById('tab-'+x).classList.toggle('active',x===t);
+  });
+  if(t==='ast') renderAst(); else if(t==='grn') renderGrn(); else renderPrj();
+}
+
+function addProject() {
+  const name = document.getElementById('pName').value.trim();
+  if(!name) { toast('⚠️ প্রকল্পের নাম দিন'); return; }
+  const prjs = DB.get(K.prj);
+  prjs.push({id:uid(),name,budget:Number(document.getElementById('pBudget').value||0),desc:document.getElementById('pDesc').value,date:toDay(),collected:0,donations:[]});
+  DB.set(K.prj,prjs);
+  closeModal('projectModal');
+  ['pName','pBudget','pDesc'].forEach(id=>document.getElementById(id).value='');
+  toast('✅ প্রকল্প তৈরি হয়েছে'); renderPrj();
+}
+
+function renderPrj() {
+  const prjs = DB.get(K.prj);
+  const el = document.getElementById('prjList');
+  if(!prjs.length) { el.innerHTML='<div class="empty"><div class="eic">🏗️</div><div class="etx">কোনো প্রকল্প নেই</div></div>'; return; }
+  el.innerHTML = prjs.map(p=>{
+    const pct = p.budget ? Math.min(100,Math.round(p.collected/p.budget*100)) : 0;
+    return `<div class="card">
+      <div style="display:flex;justify-content:space-between;align-items:start;margin-bottom:8px">
+        <div style="font-weight:700;font-size:15px">🏗️ ${p.name}</div>
+        <button class="btn btn-sm btn-d" onclick="delPrj('${p.id}')">🗑️</button>
+      </div>
+      ${p.desc?`<div style="font-size:13px;color:var(--muted);margin-bottom:8px">${p.desc}</div>`:''}
+      <div style="display:grid;grid-template-columns:1fr 1fr 1fr;gap:8px;margin-bottom:8px;text-align:center">
+        <div><div style="font-size:11px;color:var(--muted)">বাজেট</div><div style="font-weight:700;color:var(--green-dark)">${fmt(p.budget)}</div></div>
+        <div><div style="font-size:11px;color:var(--muted)">সংগ্রহ</div><div style="font-weight:700;color:var(--green)">${fmt(p.collected)}</div></div>
+        <div><div style="font-size:11px;color:var(--muted)">বাকি</div><div style="font-weight:700;color:var(--red)">${fmt(Math.max(0,p.budget-p.collected))}</div></div>
+      </div>
+      ${p.budget?`<div class="prog"><div class="progb" style="width:${pct}%"></div></div><div style="font-size:11px;color:var(--muted);margin-top:3px">${pct}% সম্পন্ন</div>`:''}
+      <button class="btn btn-p btn-sm" style="margin-top:10px" onclick="openDonation('${p.id}')">+ দান যোগ করুন</button>
+      ${p.donations&&p.donations.length?`<div style="margin-top:8px">${p.donations.slice(-3).map(d=>`<div style="font-size:12px;display:flex;justify-content:space-between;padding:4px 0;border-bottom:1px solid var(--border)"><span>${d.name}</span><span style="color:var(--green);font-weight:600">${fmt(d.amt)}</span></div>`).join('')}</div>`:''}
+    </div>`;
+  }).join('');
+}
+
+function openDonation(pid) {
+  document.getElementById('donPid').value = pid;
+  document.getElementById('donName').value = '';
+  document.getElementById('donAmt').value = '';
+  document.getElementById('donDate').value = toDay();
+  openModal('donationModal');
+}
+
+function saveProjectDonation() {
+  const pid = document.getElementById('donPid').value;
+  const name = document.getElementById('donName').value.trim();
+  const amt = document.getElementById('donAmt').value;
+  if(!name||!amt) { toast('⚠️ নাম ও পরিমাণ দিন'); return; }
+  const prjs = DB.get(K.prj);
+  const p = prjs.find(x=>x.id===pid);
+  if(!p.donations) p.donations=[];
+  p.donations.push({name,amt:Number(amt),date:document.getElementById('donDate').value});
+  p.collected = (p.collected||0)+Number(amt);
+  DB.set(K.prj,prjs);
+  // Also add to income
+  const incs = DB.get(K.inc);
+  incs.push({id:uid(),name,amt:Number(amt),cat:'প্রকল্প দান — '+p.name,date:document.getElementById('donDate').value,note:p.name});
+  DB.set(K.inc,incs);
+  closeModal('donationModal');
+  toast('✅ দান যোগ হয়েছে'); renderPrj();
+}
+
+function delPrj(id) {
+  safeConfirm('প্রকল্প মুছুন?','এই প্রকল্প ও সব দানের তথ্য মুছে যাবে।',()=>{
+    DB.set(K.prj, DB.get(K.prj).filter(p=>p.id!==id));
+    renderPrj(); toast('✅ মুছে গেছে');
+  });
+}
+
+function renderProj() { renderPrj(); }
+
+// ========= ASSETS =========
+function addAsset() {
+  const name = document.getElementById('asName').value.trim();
+  if(!name) { toast('⚠️ নাম দিন'); return; }
+  const asts = DB.get(K.ast);
+  asts.push({id:uid(),name,qty:Number(document.getElementById('asQty').value||1),cond:document.getElementById('asCond').value,price:Number(document.getElementById('asPrice').value||0),note:document.getElementById('asNote').value,date:toDay()});
+  DB.set(K.ast,asts);
+  closeModal('assetModal');
+  ['asName','asPrice','asNote'].forEach(id=>document.getElementById(id).value='');
+  document.getElementById('asQty').value='1';
+  toast('✅ সম্পদ যোগ হয়েছে'); renderAst();
+}
+
+function renderAst() {
+  const asts = DB.get(K.ast);
+  const el = document.getElementById('astList');
+  if(!asts.length) { el.innerHTML='<div class="empty"><div class="eic">📦</div><div class="etx">কোনো সম্পদ নেই</div></div>'; return; }
+  const cc = {ভালো:'cg',মোটামুটি:'cf',খারাপ:'cp'};
+  el.innerHTML = asts.map(a=>`
+    <div class="li">
+      <div class="av gold">📦</div>
+      <div class="ii"><div class="in">${a.name}</div><div class="is">সংখ্যা: ${a.qty} · ${a.price?fmt(a.price):'দাম নেই'}</div></div>
+      <div style="display:flex;flex-direction:column;gap:4px;align-items:flex-end">
+        <span class="${cc[a.cond]||'cg'}">${a.cond}</span>
+        <button class="btn btn-sm" style="background:var(--red-light);color:var(--red)" onclick="delAst('${a.id}')">🗑️</button>
+      </div>
+    </div>`).join('');
+}
+
+function delAst(id) {
+  safeConfirm('সম্পদ মুছুন?','এই এন্ট্রি চিরতরে মুছে যাবে।',()=>{
+    DB.set(K.ast, DB.get(K.ast).filter(a=>a.id!==id));
+    renderAst(); toast('✅ মুছে গেছে');
+  });
+}
+
+// ========= GRAIN =========
+function addGrain() {
+  const name = document.getElementById('gName').value.trim();
+  const amt = document.getElementById('gAmt').value;
+  if(!name||!amt) { toast('⚠️ নাম ও পরিমাণ দিন'); return; }
+  const price = Number(document.getElementById('gPrice').value||0);
+  const grns = DB.get(K.grn);
+  grns.push({id:uid(),name,amt:Number(amt),type:document.getElementById('gType').value,price,date:document.getElementById('gDate').value});
+  DB.set(K.grn,grns);
+  // If price > 0, add to income separately
+  if(price>0) {
+    const incs = DB.get(K.inc);
+    incs.push({id:uid(),name,amt:price,cat:'ধান/চাল বিক্রয়',date:document.getElementById('gDate').value,note:amt+' কেজি '+document.getElementById('gType').value});
+    DB.set(K.inc,incs);
+  }
+  closeModal('grainModal');
+  ['gName','gAmt','gPrice'].forEach(id=>document.getElementById(id).value='');
+  toast('✅ এন্ট্রি সেভ হয়েছে'); renderGrn();
+}
+
+function renderGrn() {
+  const grns = DB.get(K.grn);
+  document.getElementById('gTotal').textContent = grns.reduce((s,g)=>s+Number(g.amt||0),0)+' কেজি';
+  document.getElementById('gIncome').textContent = fmt(grns.reduce((s,g)=>s+Number(g.price||0),0));
+  const el = document.getElementById('grnList');
+  if(!grns.length) { el.innerHTML='<div class="empty"><div class="eic">🌾</div><div class="etx">কোনো এন্ট্রি নেই</div></div>'; return; }
+  el.innerHTML = grns.slice().reverse().map(g=>`
+    <div class="li">
+      <div class="av gold">🌾</div>
+      <div class="ii"><div class="in">${g.name}</div><div class="is">${g.type} · ${g.amt} কেজি · ${fmtD(g.date)}</div></div>
+      <div style="text-align:left;display:flex;flex-direction:column;gap:4px;align-items:flex-end">
+        ${g.price?`<div class="amt">${fmt(g.price)}</div>`:`<span class="bdg bgold">বিক্রি হয়নি</span>`}
+        <button class="btn btn-sm" style="background:var(--red-light);color:var(--red)" onclick="delGrn('${g.id}')">🗑️</button>
+      </div>
+    </div>`).join('');
+}
+
+function delGrn(id) {
+  safeConfirm('এন্ট্রি মুছুন?','এই এন্ট্রি চিরতরে মুছে যাবে।',()=>{
+    DB.set(K.grn, DB.get(K.grn).filter(g=>g.id!==id));
+    renderGrn(); toast('✅ মুছে গেছে');
+  });
+}
+
+// ========= REMINDERS + NOTIFICATIONS =========
+function addReminder() {
+  const title = document.getElementById('rTitle').value.trim();
+  const date = document.getElementById('rDate').value;
+  if(!title||!date) { toast('⚠️ বিবরণ ও তারিখ দিন'); return; }
+  const time = document.getElementById('rTime').value;
+  const rems = DB.get(K.rem);
+  const r = {id:uid(),title,date,time,person:document.getElementById('rPerson').value.trim(),note:document.getElementById('rNote').value,done:false,created:toDay()};
+  rems.push(r);
+  DB.set(K.rem,rems);
+  closeModal('reminderModal');
+  ['rTitle','rTime','rPerson','rNote'].forEach(id=>document.getElementById(id).value='');
+  // Schedule notification
+  scheduleNotification(r);
+  toast('✅ রিমাইন্ডার যোগ হয়েছে');
+  updateAlarmBadge();
+  renderAllRem();
+}
+
+function scheduleNotification(r) {
+  if(!('Notification' in window)) return;
+  if(Notification.permission !== 'granted') {
+    Notification.requestPermission().then(p => { if(p==='granted') scheduleNotification(r); });
+    return;
+  }
+  if(!r.date||!r.time) return;
+  const dt = new Date(r.date+'T'+r.time+':00');
+  const ms = dt.getTime() - Date.now();
+  if(ms <= 0) return; // past
+  const tid = setTimeout(() => {
+    new Notification('🔔 মসজিদ রিমাইন্ডার', {
+      body: r.title + (r.person ? '\nদায়িত্ব: '+r.person : ''),
+      icon: 'data:image/svg+xml,<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 100 100"><text y=".9em" font-size="90">🕌</text></svg>',
+      tag: r.id
+    });
+  }, ms);
+  // Store timer id in memory (resets on reload — fine for browser)
+  window._remTimers = window._remTimers||{};
+  window._remTimers[r.id] = tid;
+}
+
+function rescheduleAll() {
+  // On app load, reschedule all pending reminders
+  DB.get(K.rem).filter(r=>!r.done&&r.date&&r.time).forEach(r=>scheduleNotification(r));
+}
+
+function updateAlarmBadge() {
+  const pending = DB.get(K.rem).filter(r=>!r.done&&r.date>=toDay()).length;
+  const b = document.getElementById('alarmBadge');
+  if(pending>0) { b.style.display='block'; b.textContent='🔔 '+pending; }
+  else b.style.display='none';
+}
+
+function doneRem(id) {
+  const rems = DB.get(K.rem);
+  const r = rems.find(x=>x.id===id);
+  if(r) r.done=true;
+  DB.set(K.rem,rems);
+  updateAlarmBadge();
+  renderDash(); renderAllRem();
+  toast('✅ সম্পন্ন হিসেবে চিহ্নিত হয়েছে');
+}
+
+function renderAllRem() {
+  const rems = DB.get(K.rem).sort((a,b)=>(a.date||'').localeCompare(b.date||''));
+  const pending = rems.filter(r=>!r.done);
+  const done = rems.filter(r=>r.done);
+  const mkItem = r => `<div class="ri ${r.done?'done':''}">
+    <div style="display:flex;justify-content:space-between;align-items:start">
+      <div>
+        <div class="rt">${r.title}</div>
+        <div class="rm">📅 ${fmtD(r.date)} ${r.time?'⏰ '+r.time:''} ${r.person?'· 👤 '+r.person:''}</div>
+        ${r.note?`<div class="rm">📝 ${r.note}</div>`:''}
+      </div>
+      <div style="display:flex;gap:4px;flex-shrink:0">
+        ${!r.done?`<button class="btn btn-sm" style="background:var(--green-bg);color:var(--green)" onclick="doneRem('${r.id}')">✓</button>`:''}
+        <button class="btn btn-sm" style="background:var(--red-light);color:var(--red)" onclick="delRem('${r.id}')">🗑️</button>
+      </div>
+    </div>
+  </div>`;
+  const el = document.getElementById('allRem');
+  el.innerHTML = (pending.length?`<div style="font-weight:700;color:var(--green-dark);margin-bottom:8px">⏳ অপেক্ষমান (${pending.length})</div>${pending.map(mkItem).join('')}`:'') +
+    (done.length?`<div style="font-weight:700;color:var(--muted);margin:12px 0 8px">✅ সম্পন্ন (${done.length})</div>${done.map(mkItem).join('')}`:'') ||
+    '<div class="empty"><div class="eic">🔔</div><div class="etx">কোনো রিমাইন্ডার নেই</div></div>';
+}
+
+function delRem(id) {
+  safeConfirm('রিমাইন্ডার মুছুন?','এই রিমাইন্ডার মুছে যাবে।',()=>{
+    DB.set(K.rem, DB.get(K.rem).filter(r=>r.id!==id));
+    updateAlarmBadge(); renderAllRem(); toast('✅ মুছে গেছে');
+  });
+}
+
+// ========= REPORTS =========
+function repTab(t) {
+  ['rmon','ryr','rrem'].forEach(x=>{
+    document.getElementById(x+'Tab').style.display=x===t?'block':'none';
+    document.getElementById('tab-'+x).classList.toggle('active',x===t);
+  });
+  if(t==='rmon') renderMonRep();
+  else if(t==='ryr') renderYrRep();
+  else renderAllRem();
+}
+
+function repMonth(d) { repD.setMonth(repD.getMonth()+d); renderMonRep(); }
+
+function renderRep() {
+  document.getElementById('repYear').textContent = new Date().getFullYear();
+  renderMonRep();
+}
+
+function renderMonRep() {
+  document.getElementById('repLabel').textContent = mLabel(repD);
+  const mk = repD.getFullYear()+'-'+(repD.getMonth()+1).toString().padStart(2,'0');
+  const incs = DB.get(K.inc).filter(i=>i.date&&i.date.slice(0,7)===mk);
+  const exps = DB.get(K.exp).filter(e=>e.date&&e.date.slice(0,7)===mk);
+  const tIn = incs.reduce((s,i)=>s+Number(i.amt||0),0);
+  const tEx = exps.reduce((s,e)=>s+Number(e.amt||0),0);
+
+  // Category totals
+  const inCats={}, exCats={};
+  incs.forEach(i=>{ inCats[i.cat]=(inCats[i.cat]||0)+Number(i.amt||0); });
+  exps.forEach(e=>{ exCats[e.cat]=(exCats[e.cat]||0)+Number(e.amt||0); });
+
+  document.getElementById('monRep').innerHTML = `
+    <div class="rrow"><span>📅 মাস</span><span style="font-weight:600">${mLabel(repD)}</span></div>
+    <div style="margin:10px 0 6px;font-weight:700;color:var(--green)">💰 মোট আয়: ${fmt(tIn)}</div>
+    ${Object.entries(inCats).map(([k,v])=>`<div class="rrow"><span style="font-size:13px">· ${k}</span><span style="color:var(--green)">${fmt(v)}</span></div>`).join('')||'<div style="font-size:13px;color:var(--muted);padding:4px 0">কোনো আয় নেই</div>'}
+    <div style="margin:10px 0 6px;font-weight:700;color:var(--red)">💸 মোট খরচ: ${fmt(tEx)}</div>
+    ${Object.entries(exCats).map(([k,v])=>`<div class="rrow"><span style="font-size:13px">· ${k}</span><span style="color:var(--red)">${fmt(v)}</span></div>`).join('')||'<div style="font-size:13px;color:var(--muted);padding:4px 0">কোনো খরচ নেই</div>'}
+    <div style="height:1px;background:var(--border);margin:12px 0"></div>
+    <div class="rrow rtot"><span>💼 নিট ব্যালেন্স</span><span style="color:${tIn-tEx>=0?'var(--green)':'var(--red)'}">${fmt(tIn-tEx)}</span></div>`;
+}
+
+function renderYrRep() {
+  const yr = new Date().getFullYear();
+  const incs = DB.get(K.inc).filter(i=>i.date&&i.date.startsWith(yr));
+  const exps = DB.get(K.exp).filter(e=>e.date&&e.date.startsWith(yr));
+  const tIn = incs.reduce((s,i)=>s+Number(i.amt||0),0);
+  const tEx = exps.reduce((s,e)=>s+Number(e.amt||0),0);
+  const mData={};
+  for(let m=0;m<12;m++){
+    const mk=yr+'-'+(m+1).toString().padStart(2,'0');
+    const mI=incs.filter(i=>i.date&&i.date.slice(0,7)===mk).reduce((s,i)=>s+Number(i.amt||0),0);
+    const mE=exps.filter(e=>e.date&&e.date.slice(0,7)===mk).reduce((s,e)=>s+Number(e.amt||0),0);
+    if(mI||mE) mData[BNM[m]]={in:mI,ex:mE};
+  }
+  document.getElementById('yrRep').innerHTML = `
+    <div class="rrow"><span>মোট আয়</span><span style="color:var(--green);font-weight:700">${fmt(tIn)}</span></div>
+    <div class="rrow"><span>মোট খরচ</span><span style="color:var(--red);font-weight:700">${fmt(tEx)}</span></div>
+    <div class="rrow rtot"><span>নিট ব্যালেন্স</span><span style="color:${tIn-tEx>=0?'var(--green)':'var(--red)'}">${fmt(tIn-tEx)}</span></div>
+    <div style="height:1px;background:var(--border);margin:12px 0"></div>
+    <div style="font-weight:700;margin-bottom:8px">মাসভিত্তিক</div>
+    ${Object.entries(mData).map(([m,d])=>`
+      <div style="margin-bottom:8px;padding:8px;background:var(--bg);border-radius:8px">
+        <div style="font-size:13px;font-weight:600;margin-bottom:4px">${m}</div>
+        <div style="display:flex;justify-content:space-between;font-size:12px">
+          <span style="color:var(--green)">আয়: ${fmt(d.in)}</span>
+          <span style="color:var(--red)">খরচ: ${fmt(d.ex)}</span>
+          <span style="font-weight:600">ব্যালেন্স: ${fmt(d.in-d.ex)}</span>
+        </div>
+      </div>`).join('')||'<div class="empty"><div class="etx">এই বছরের ডেটা নেই</div></div>'}`;
+}
+
+function switchReportTab(t) { repTab(t==='reminders'?'rrem':t); }
+
+function printReport() {
+  const s=DB.getO(K.set);
+  const mk=repD.getFullYear()+'-'+(repD.getMonth()+1).toString().padStart(2,'0');
+  const incs=DB.get(K.inc).filter(i=>i.date&&i.date.slice(0,7)===mk);
+  const exps=DB.get(K.exp).filter(e=>e.date&&e.date.slice(0,7)===mk);
+  const tIn=incs.reduce((s,i)=>s+Number(i.amt||0),0);
+  const tEx=exps.reduce((s,e)=>s+Number(e.amt||0),0);
+  const w=window.open('','_blank');
+  w.document.write(`<!DOCTYPE html><html><head><meta charset="UTF-8"><title>রিপোর্ট</title>
+  <style>body{font-family:Arial,sans-serif;padding:20px;max-width:500px;margin:0 auto}h2{text-align:center;color:#1a6b3c}table{width:100%;border-collapse:collapse;margin-bottom:16px}td,th{padding:7px;border-bottom:1px solid #eee;font-size:14px}th{background:#f4f7f5;font-weight:600}.g{color:#1a6b3c}.r{color:#d63031}.tot td{font-weight:700;border-top:2px solid #1a6b3c}</style></head><body>
+  <h2>🕌 ${s.name||'মসজিদ'}</h2><p style="text-align:center">${s.area||''}</p><p style="text-align:center;font-weight:600">${mLabel(repD)}</p><hr>
+  <h3 class="g">💰 আয়</h3><table><tr><th>নাম</th><th>ক্যাটাগরি</th><th>পরিমাণ</th></tr>
+  ${incs.map(i=>`<tr><td>${i.name||'-'}</td><td>${i.cat}</td><td class="g">৳${i.amt}</td></tr>`).join('')}
+  <tr class="tot"><td colspan="2">মোট আয়</td><td class="g">৳${tIn}</td></tr></table>
+  <h3 class="r">💸 খরচ</h3><table><tr><th>ক্যাটাগরি</th><th>পরিমাণ</th></tr>
+  ${exps.map(e=>`<tr><td>${e.cat}${e.paidTo?' ('+e.paidTo+')':''}</td><td class="r">৳${e.amt}</td></tr>`).join('')}
+  <tr class="tot"><td>মোট খরচ</td><td class="r">৳${tEx}</td></tr></table>
+  <table><tr class="tot"><td>নিট ব্যালেন্স</td><td style="color:${tIn-tEx>=0?'#1a6b3c':'#d63031'};font-weight:700">৳${tIn-tEx}</td></tr></table>
+  </body></html>`);
+  w.print();
+}
+
+// ========= COMMITTEE =========
+function addCommittee() {
+  const name = document.getElementById('cName').value.trim();
+  if(!name) { toast('⚠️ নাম দিন'); return; }
+  const com = DB.get(K.com);
+  com.push({id:uid(),name,role:document.getElementById('cRole').value,phone:document.getElementById('cPhone').value.trim()});
+  DB.set(K.com,com);
+  closeModal('committeeModal');
+  ['cName','cPhone'].forEach(id=>document.getElementById(id).value='');
+  toast('✅ কমিটি সদস্য যোগ হয়েছে'); renderCom();
+}
+
+function renderCom() {
+  const com = DB.get(K.com);
+  const el = document.getElementById('comList');
+  if(!com.length) { el.innerHTML='<div style="font-size:13px;color:var(--muted)">কোনো কমিটি সদস্য নেই</div>'; return; }
+  el.innerHTML = com.map(c=>`
+    <div style="display:flex;align-items:center;justify-content:space-between;padding:8px 0;border-bottom:1px solid var(--border)">
+      <div><div style="font-weight:600;font-size:14px">${c.name}</div><div style="font-size:12px;color:var(--muted)">${c.role} ${c.phone?'· '+c.phone:''}</div></div>
+      <button class="btn btn-sm" style="background:var(--red-light);color:var(--red)" onclick="delCom('${c.id}')">🗑️</button>
+    </div>`).join('');
+}
+
+function delCom(id) {
+  safeConfirm('মুছুন?','এই কমিটি সদস্যের তথ্য মুছে যাবে।',()=>{
+    DB.set(K.com, DB.get(K.com).filter(c=>c.id!==id));
+    renderCom(); toast('✅ মুছে গেছে');
+  });
+}
+
+// ========= BACKUP =========
+function exportData() {
+  const data={};
+  Object.entries(K).forEach(([k,v])=>{ const d=localStorage.getItem(v); if(d) data[v]=JSON.parse(d); });
+  const blob=new Blob([JSON.stringify(data,null,2)],{type:'application/json'});
+  const url=URL.createObjectURL(blob);
+  const a=document.createElement('a'); a.href=url; a.download='masjid-backup-'+toDay()+'.json'; a.click();
+  toast('✅ ব্যাকআপ ডাউনলোড হচ্ছে');
+}
+
+function importData(e) {
+  const file=e.target.files[0]; if(!file) return;
+  const r=new FileReader();
+  r.onload=ev=>{
+    try {
+      const data=JSON.parse(ev.target.result);
+      Object.entries(data).forEach(([k,v])=>localStorage.setItem(k,JSON.stringify(v)));
+      toast('✅ ডেটা ফেরত এসেছে!');
+      setTimeout(()=>location.reload(),1500);
+    } catch { toast('⚠️ ফাইল সঠিক নয়'); }
+  };
+  r.readAsText(file);
+}
+
+function clearAll() {
+  safeConfirm('⚠️ সব ডেটা মুছুন?','এটা ফেরত আনা যাবে না। আগে Export করুন!',()=>{
+    Object.values(K).forEach(k=>localStorage.removeItem(k));
+    toast('✅ সব ডেটা মুছে গেছে');
+    setTimeout(()=>location.reload(),1500);
+  });
+}
+
+// ========= INIT =========
+function init() {
+  updateTopbar();
+  // Request notification permission on load
+  if('Notification' in window && Notification.permission==='default') {
+    Notification.requestPermission();
+  }
+  rescheduleAll();
+  updateAlarmBadge();
+  const s = DB.getO(K.set);
+  if(!s.name) {
+    setTimeout(()=>{ showPage('settings'); toast('👋 স্বাগতম! প্রথমে মসজিদের তথ্য দিন',4000); },500);
+  } else {
+    showPage('dashboard');
+  }
+}
+
+init();
+</script>
+</body>
+</html>
